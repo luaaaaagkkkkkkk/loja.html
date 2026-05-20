@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Arsenal | Compra de Armas</title>
+    <!-- Google Fonts + Font Awesome (Estilo Roblox moderno) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0c0f1c, #05070f);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        /* Container principal estilo "hub" Roblox */
+        .weapon-shop {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(18, 22, 35, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.8rem 2rem 2rem 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            transition: all 0.2s;
+        }
+
+        /* Header: sem nome de hub, apenas informações principais */
+        .shop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .balance-card {
+            background: #0e121fcc;
+            backdrop-filter: blur(4px);
+            padding: 0.6rem 1.5rem;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            border: 1px solid #ffcd4a40;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .balance-card i {
+            font-size: 1.7rem;
+            color: #f5b042;
+            text-shadow: 0 0 3px #ffb347;
+        }
+
+        .balance-value {
+            font-weight: 800;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #FFE6B0, #FFB347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .balance-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #b9c7d9;
+        }
+
+        .selected-info {
+            background: #1a1f2ee0;
+            padding: 0.4rem 1.2rem 0.4rem 1rem;
+            border-radius: 40px;
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            border-right: 3px solid #3b82f6;
+            border-left: 1px solid #3b82f640;
+        }
+
+        .selected-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #92a5d9;
+        }
+
+        .selected-weapon-name {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #f0f3ff;
+        }
+
+        .selected-price {
+            background: #2d3748;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fed7aa;
+        }
+
+        /* Categorias / Filtros estilo Roblox (cores diferentes) */
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin-bottom: 2.2rem;
+            justify-content: center;
+        }
+
+        .cat-btn {
+            background: rgba(20, 25, 45, 0.8);
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            color: #ccd6f0;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(4px);
+            font-family: 'Inter', monospace;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .cat-btn i {
+            margin-right: 8px;
+            font-size: 0.9rem;
+        }
+
+        .cat-btn.active {
+            background: linear-gradient(115deg, #7c3aed, #3b82f6);
+            color: white;
+            border: 1px solid #a78bfa;
+            box-shadow: 0 0 12px rgba(59,130,246,0.5);
+            text-shadow: 0 0 2px rgba(0,0,0,0.2);
+        }
+
+        .cat-btn:hover:not(.active) {
+            background: #2a2f44;
+            transform: translateY(-2px);
+            border-color: #3b82f680;
+        }
+
+        /* Grid de armas */
+        .weapons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0 2rem 0;
+        }
+
+        .weapon-card {
+            background: linear-gradient(145deg, #151e2c, #101624);
+            border-radius: 1.5rem;
+            padding: 1.2rem 1rem 1.2rem 1rem;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            border: 1px solid rgba(59,130,246,0.2);
+            position: relative;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .weapon-card:hover {
+            transform: translateY(-6px);
+            border-color: #f97316;
+            background: #182235;
+            box-shadow: 0 18px 28px -8px black;
+        }
+
+        .weapon-card.selected {
+            border: 2px solid #ffb347;
+            background: linear-gradient(135deg, #1e293b, #111827);
+            box-shadow: 0 0 0 2px rgba(255, 180, 70, 0.4), 0 0 0 4px rgba(255, 215, 0, 0.2);
+        }
+
+        .weapon-icon {
+            font-size: 2.6rem;
+            color: #ffb347;
+            margin-bottom: 0.8rem;
+            text-align: center;
+        }
+
+        .weapon-name {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #f5f9ff, #cbd5ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .weapon-category {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: #1f2a3e;
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            margin: 0.5rem 0;
+            color: #9bb3da;
+        }
+
+        .weapon-price {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.9rem;
+            font-weight: 800;
+        }
+
+        .price-value {
+            background: #03060e;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-size: 1rem;
+            color: #facc15;
+            font-weight: 800;
+        }
+
+        .price-value i {
+            font-size: 0.8rem;
+            margin-right: 5px;
+            color: #ffcd4a;
+        }
+
+        .select-hint {
+            font-size: 0.7rem;
+            color: #8d9bc0;
+        }
+
+        /* BOTÕES ALEATÓRIO e CONFIRMAR (diferentes cores) */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(95deg, #f97316, #ea580c);
+            border: none;
+            padding: 0.9rem 2.8rem;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 18px rgba(234, 88, 12, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary i {
+            font-size: 1.2rem;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            background: linear-gradient(95deg, #ff8c42, #f97316);
+            box-shadow: 0 10px 22px #f9731670;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(95deg, #3b82f6, #2563eb);
+            border: none;
+            padding: 0.9rem 2.8rem;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 18px #2563eb40;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-secondary:hover {
+            transform: scale(1.02);
+            background: linear-gradient(95deg, #6094ff, #3b82f6);
+        }
+
+        .status-message {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.5rem;
+            border-radius: 40px;
+            background: #00000050;
+            backdrop-filter: blur(4px);
+            color: #cbd5e6;
+        }
+
+        /* Roblox touch-friendly */
+        @media (max-width: 680px) {
+            .weapon-shop {
+                padding: 1rem;
+            }
+            .weapons-grid {
+                grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+                gap: 1rem;
+            }
+            .weapon-name {
+                font-size: 1rem;
+            }
+            .btn-primary, .btn-secondary {
+                padding: 0.6rem 1.8rem;
+                font-size: 0.9rem;
+            }
+            .balance-value {
+                font-size: 1.3rem;
+            }
+        }
+
+        /* scroll personalizado */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f111c;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f97316;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="weapon-shop">
+    <!-- Sem nome de hub, apenas informações da loja -->
+    <div class="shop-header">
+        <div class="balance-card">
+            <i class="fas fa-coins"></i>
+            <div>
+                <div class="balance-label">Seus créditos</div>
+                <div class="balance-value" id="balanceDisplay">10000</div>
+            </div>
+        </div>
+        <div class="selected-info">
+            <span class="selected-label"><i class="fas fa-crosshairs"></i> ARMA SELECIONADA</span>
+            <span class="selected-weapon-name" id="selectedWeaponName">Nenhuma</span>
+            <span class="selected-price" id="selectedWeaponPrice">--</span>
+        </div>
+    </div>
+
+    <!-- Filtros categoria -->
+    <div class="categories" id="categoriesContainer">
+        <!-- Gerado dinamicamente via JS, mas vou fixar os botões principais -->
+    </div>
+
+    <!-- Grid de armas -->
+    <div class="weapons-grid" id="weaponsGrid">
+        <!-- Cards serão injetados -->
+    </div>
+
+    <!-- Ações principais -->
+    <div class="action-buttons">
+        <button class="btn-secondary" id="randomBtn"><i class="fas fa-dice-d6"></i> ALEATÓRIO</button>
+        <button class="btn-primary" id="confirmBtn"><i class="fas fa-shopping-cart"></i> CONFIRMAR COMPRA</button>
+    </div>
+    <div class="status-message" id="statusMsg">
+        <i class="fas fa-info-circle"></i> Clique em uma arma para selecionar
+    </div>
+</div>
+
+<script>
+    // ----------------------------- DADOS DAS ARMAS (inspirados na lista original + especiais)
+    const weaponsData = [
+        { id: 1, name: "M4A1", category: "Rifles", price: 2250, icon: "fas fa-gun", originalCat: true },
+        { id: 2, name: "AK-47", category: "Rifles", price: 2100, icon: "fas fa-gun", originalCat: true },
+        { id: 3, name: "AWM", category: "Snipers", price: 3600, icon: "fas fa-bullseye", originalCat: true },
+        { id: 4, name: "MP5", category: "SMGs", price: 1750, icon: "fas fa-subway", originalCat: true },
+        { id: 5, name: "GLOCK-18", category: "Pistolas", price: 800, icon: "fas fa-hand-fist", originalCat: true },
+        { id: 6, name: "SPAS-12", category: "Escopetas", price: 1950, icon: "fas fa-bomb", originalCat: true },
+        { id: 7, name: "SCAR-H", category: "Rifles", price: 2450, icon: "fas fa-gun", originalCat: true },
+        { id: 8, name: "UMP45", category: "SMGs", price: 1650, icon: "fas fa-fire", originalCat: true },
+        { id: 9, name: "DESERT EAGLE", category: "Pistolas", price: 1350, icon: "fas fa-skull", originalCat: true },
+        // ESPECIAIS (adicionados para dar vida à categoria, mantendo estilo original)
+        { id: 10, name: "RPG-7", category: "Especiais", price: 4300, icon: "fas fa-rocket", originalCat: false },
+        { id: 11, name: "MINIGUN", category: "Especiais", price: 5000, icon: "fas fa-cog", originalCat: false }
+    ];
+
+    // Categorias disponíveis e seus ícones (ordem baseada na referência)
+    const categoryList = [
+        { key: "TODAS", label: "TODAS", icon: "fa-solid fa-layer-group" },
+        { key: "Pistolas", label: "PISTOLAS", icon: "fa-solid fa-gun" },
+        { key: "Rifles", label: "RIFLES", icon: "fa-solid fa-rifle" },
+        { key: "SMGs", label: "SMGS", icon: "fa-solid fa-bolt" },
+        { key: "Escopetas", label: "ESCOPETAS", icon: "fa-solid fa-shotgun" },
+        { key: "Snipers", label: "SNIPERS", icon: "fa-solid fa-eye" },
+        { key: "Especiais", label: "ESPECIAIS", icon: "fa-solid fa-star-of-life" }
+    ];
+
+    // Estado da UI
+    let currentFilter = "TODAS";
+    let selectedWeaponId = 1;      // padrão: M4A1
+    let userBalance = 10000;
+    let statusTimeout = null;
+
+    // Helper: obter arma por ID
+    function getWeaponById(id) {
+        return weaponsData.find(w => w.id === id);
+    }
+
+    // Atualizar exibição do saldo
+    function updateBalanceUI() {
+        const balanceSpan = document.getElementById("balanceDisplay");
+        if (balanceSpan) balanceSpan.innerText = userBalance;
+    }
+
+    // Atualizar informações de arma selecionada no header
+    function updateSelectedInfo() {
+        const weapon = getWeaponById(selectedWeaponId);
+        const nameSpan = document.getElementById("selectedWeaponName");
+        const priceSpan = document.getElementById("selectedWeaponPrice");
+        if (weapon) {
+            nameSpan.innerText = weapon.name;
+            priceSpan.innerHTML = `<i class="fas fa-tag"></i> ${weapon.price} CR`;
+        } else {
+            nameSpan.innerText = "Nenhuma";
+            priceSpan.innerText = "---";
+        }
+    }
+
+    // Mostrar mensagem temporária
+    function setStatusMessage(msg, isError = false) {
+        const statusDiv = document.getElementById("statusMsg");
+        if (statusTimeout) clearTimeout(statusTimeout);
+        statusDiv.innerHTML = isError ? `<i class="fas fa-exclamation-triangle"></i> ${msg}` : `<i class="fas fa-check-circle"></i> ${msg}`;
+        statusDiv.style.color = isError ? "#ff9f8f" : "#b9f6ca";
+        statusTimeout = setTimeout(() => {
+            if (document.getElementById("statusMsg")) {
+                document.getElementById("statusMsg").innerHTML = `<i class="fas fa-info-circle"></i> Clique em uma arma para selecionar`;
+                statusDiv.style.color = "#cbd5e6";
+            }
+        }, 2800);
+    }
+
+    // Renderizar grid conforme filtro atual
+    function renderWeapons() {
+        const grid = document.getElementById("weaponsGrid");
+        if (!grid) return;
+        let filteredWeapons = [];
+        if (currentFilter === "TODAS") {
+            filteredWeapons = [...weaponsData];
+        } else {
+            filteredWeapons = weaponsData.filter(w => w.category === currentFilter);
+        }
+
+        if (filteredWeapons.length === 0) {
+            grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding: 2rem; background:#10131f; border-radius:2rem;">
+                                <i class="fas fa-skull-crossbones" style="font-size:2rem; opacity:0.6;"></i>
+                                <p style="margin-top:0.5rem;">Nenhuma arma nesta categoria</p>
+                            </div>`;
+            return;
+        }
+
+        grid.innerHTML = filteredWeapons.map(weapon => {
+            const isSelected = (selectedWeaponId === weapon.id);
+            // determinar ícone custom se tiver
+            let iconClass = weapon.icon || "fas fa-gun";
+            return `
+                <div class="weapon-card ${isSelected ? 'selected' : ''}" data-id="${weapon.id}">
+                    <div class="weapon-icon"><i class="${iconClass}"></i></div>
+                    <div class="weapon-name">${weapon.name}</div>
+                    <div class="weapon-category"><i class="fa-regular fa-tag"></i> ${weapon.category}</div>
+                    <div class="weapon-price">
+                        <span class="price-value"><i class="fas fa-coins"></i> ${weapon.price}</span>
+                        <span class="select-hint"><i class="fas fa-mouse-pointer"></i> Selecionar</span>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        // Adicionar eventos de clique em cada card
+        document.querySelectorAll('.weapon-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const idAttr = card.getAttribute('data-id');
+                if (idAttr) {
+                    const wId = parseInt(idAttr);
+                    const weaponExists = weaponsData.some(w => w.id === wId);
+                    if (weaponExists) {
+                        selectedWeaponId = wId;
+                        renderWeapons();        // re-render para atualizar highlight
+                        updateSelectedInfo();
+                        setStatusMessage(`${getWeaponById(wId).name} selecionada. Confirme para comprar.`, false);
+                    }
+                }
+                e.stopPropagation();
+            });
+        });
+    }
+
+    // Função de compra (CONFIRMAR)
+    function purchaseWeapon() {
+        const weapon = getWeaponById(selectedWeaponId);
+        if (!weapon) {
+            setStatusMessage("Nenhuma arma válida selecionada!", true);
+            return;
+        }
+
+        if (userBalance >= weapon.price) {
+            // COMPRA REALIZADA
+            userBalance -= weapon.price;
+            updateBalanceUI();
+            setStatusMessage(`✅ COMPRA EFETUADA! Você adquiriu ${weapon.name} por ${weapon.price} créditos.`, false);
+            // feedback extra: recarregar highlight sem alterar seleção
+            renderWeapons();     // apenas para reexibir, sem perder seleção
+            updateSelectedInfo();
+
+            // Verificar se o usuário ficou sem créditos (apenas mensagem)
+            if (userBalance < 0) userBalance = 0; // segurança, mas já subtraiu de forma correta
+            updateBalanceUI();
+        } else {
+            setStatusMessage(`❌ Créditos insuficientes! Você tem ${userBalance} CR, mas ${weapon.name} custa ${weapon.price} CR.`, true);
+        }
+    }
+
+    // Escolher arma aleatória entre todas e selecionar, alterar filtro para TODAS
+    function randomWeaponSelection() {
+        const randomIndex = Math.floor(Math.random() * weaponsData.length);
+        const randomWeapon = weaponsData[randomIndex];
+        selectedWeaponId = randomWeapon.id;
+
+        // Muda o filtro para TODAS automaticamente para exibir a arma sorteada
+        if (currentFilter !== "TODAS") {
+            currentFilter = "TODAS";
+            highlightActiveFilter();
+        }
+        renderWeapons();
+        updateSelectedInfo();
+        // Rola suavemente até a arma selecionada (opcional, mas legal)
+        setTimeout(() => {
+            const selectedCard = document.querySelector(`.weapon-card.selected`);
+            if (selectedCard) {
+                selectedCard.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }, 80);
+        setStatusMessage(`🎲 ALEATÓRIO: ${randomWeapon.name} selecionada! Confirme a compra.`, false);
+    }
+
+    // Destacar botão de categoria ativo
+    function highlightActiveFilter() {
+        const btns = document.querySelectorAll('.cat-btn');
+        btns.forEach(btn => {
+            const btnCat = btn.getAttribute('data-cat');
+            if ((currentFilter === "TODAS" && btnCat === "TODAS") || (btnCat === currentFilter)) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+
+    // Criar botões de categoria dinamicamente
+    function createCategoryButtons() {
+        const container = document.getElementById("categoriesContainer");
+        if (!container) return;
+        container.innerHTML = "";
+        categoryList.forEach(cat => {
+            const button = document.createElement("button");
+            button.className = "cat-btn";
+            if ((currentFilter === "TODAS" && cat.key === "TODAS") || (currentFilter === cat.key)) {
+                button.classList.add("active");
+            }
+            button.setAttribute("data-cat", cat.key);
+            button.innerHTML = `<i class="${cat.icon}"></i> ${cat.label}`;
+            button.addEventListener("click", () => {
+                if (currentFilter === cat.key) return;
+                currentFilter = cat.key;
+                highlightActiveFilter();
+                renderWeapons();
+                // Após mudar filtro, a arma selecionada ainda existe? Se não existir no novo filtro, mantém mas pode não aparecer -> mas o usuário pode ver mensagem
+                const filteredExists = (currentFilter === "TODAS") ? true : weaponsData.some(w => w.id === selectedWeaponId && w.category === currentFilter);
+                if (!filteredExists && currentFilter !== "TODAS") {
+                    // Se a arma selecionada não está visível, não alteramos seleção mas informamos
+                    setStatusMessage(`⚠️ Arma selecionada está fora dessa categoria. Mude para TODAS para vê-la.`, true);
+                }
+                updateSelectedInfo();
+            });
+            container.appendChild(button);
+        });
+    }
+
+    // Função inicial e tratamento de eventos
+    function init() {
+        createCategoryButtons();
+        renderWeapons();
+        updateBalanceUI();
+        updateSelectedInfo();
+
+        // Eventos principais
+        const randomBtn = document.getElementById("randomBtn");
+        const confirmBtn = document.getElementById("confirmBtn");
+        if (randomBtn) randomBtn.addEventListener("click", randomWeaponSelection);
+        if (confirmBtn) confirmBtn.addEventListener("click", purchaseWeapon);
+    }
+
+    // Inicializar tudo quando o DOM estiver pronto
+    document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
